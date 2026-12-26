@@ -47,7 +47,7 @@ final class Delegasi: NSObject, UIApplicationDelegate, UNUserNotificationCenterD
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         guard let id = UUID(uuidString: response.notification.request.identifier) else { return }
-        let gudang = await GudangTitipan.bersama
+        let gudang = GudangTitipan.bersama
         switch response.actionIdentifier {
         case GudangTitipan.Aksi.selesai: await gudang.tandaiDibeli(id)
         case GudangTitipan.Aksi.tunda: await gudang.tunda(id)

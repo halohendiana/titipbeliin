@@ -1,3 +1,4 @@
+import ActivityKit
 import XCTest
 @testable import TitipBeliin
 
@@ -68,5 +69,41 @@ final class PengujianGudang: XCTestCase {
         await g.ubahJeda(5)
         XCTAssertEqual(buat().semua[0].jedaMenit, 5)
         XCTAssertEqual(buat().jedaMenit, 5)
+    }
+}
+
+/// Alur asli: aksi Shortcuts menyalakan Dynamic Island, tombolnya mematikan lagi.
+@MainActor
+final class PengujianIsland: XCTestCase {
+    private var aktif: [Activity<AtributTitipan>] {
+        Activity<AtributTitipan>.activities.filter { $0.activityState == .active }
+    }
+
+    func testAksiShortcutsMenyalakanDanTombolMematikan() async throws {
+        let g = GudangTitipan.bersama
+        for t in g.semua { await g.hapus(t.id) }
+
+        let abaikan = CatatPesanIntent()
+        abaikan.pesan = "lagi di mana?"
+        _ = try await abaikan.perform()
+        XCTAssertTrue(g.semua.isEmpty)
+
+        let kosong = CatatPesanIntent()
+        _ = try await kosong.perform()
+        XCTAssertTrue(g.semua.isEmpty)
+
+        let titip = CatatPesanIntent()
+        titip.pesan = "sekalian beli EFG ya"
+        titip.pengirim = "Ibu"
+        _ = try await titip.perform()
+        XCTAssertEqual(aktif.count, 1)
+        XCTAssertEqual(aktif.first?.content.state.teks, "sekalian beli EFG ya")
+
+        let id = try XCTUnwrap(g.belumDibeli.first?.id)
+        _ = try await SudahDibeliIntent(id: id.uuidString).perform()
+        XCTAssertTrue(g.belumDibeli.isEmpty)
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertTrue(aktif.isEmpty)
+        await g.hapus(id)
     }
 }
