@@ -1,7 +1,9 @@
-name: Build
+name: iPhone
 on:
   push:
+    paths-ignore: ["android/**", "docs/**", "**.md", ".github/workflows/android.yml"]
   pull_request:
+    paths-ignore: ["android/**", "docs/**", "**.md", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
   contents: read
