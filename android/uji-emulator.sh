@@ -23,7 +23,13 @@ adb shell run-as $APP cat shared_prefs/titipan.xml | tee titipan.xml
 grep -q "telur" titipan.xml
 ! grep -q "sampe mana" titipan.xml || { echo "GAGAL: pesan biasa ikut tersimpan"; exit 1; }
 adb shell dumpsys alarm | grep -A3 "INGATKAN" | head -8 | grep . || { echo "GAGAL: alarm tidak terpasang"; exit 1; }
-echo "Bendera notifikasi:"; grep -E "NotificationRecord.*$APP|flags=.*PROMOTED|requestPromotedOngoing|shortCriticalText" <<<"$STATUS" | head || true
+VERSI=$(adb shell getprop ro.build.version.sdk_full | tr -d '\r')
+echo "Versi: ${VERSI:-lama}"
+grep -E "NotificationRecord.*$APP" <<<"$STATUS" || true
+if [[ -n "$VERSI" && "$VERSI" != "36.0" ]]; then
+  grep -E "NotificationRecord.*$APP.*PROMOTED_ONGOING" <<<"$STATUS" >/dev/null || { echo "GAGAL: tidak naik jadi Live Update"; exit 1; }
+  echo "LIVE UPDATE AKTIF"
+fi
 
 adb exec-out screencap -p > layar/2-status-bar.png
 adb shell cmd statusbar expand-notifications; sleep 3
