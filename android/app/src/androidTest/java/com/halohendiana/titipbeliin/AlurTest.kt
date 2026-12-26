@@ -3,6 +3,7 @@ package com.halohendiana.titipbeliin
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
@@ -21,7 +22,8 @@ class AlurTest {
     private val g = GudangTitipan
 
     @Before fun bersihkan() {
-        instr.uiAutomation.grantRuntimePermission(k.packageName, "android.permission.POST_NOTIFICATIONS")
+        // Izin ini baru ada sejak Android 13.
+        if (Build.VERSION.SDK_INT >= 33) instr.uiAutomation.grantRuntimePermission(k.packageName, "android.permission.POST_NOTIFICATIONS")
         g.keadaan.value.semua.forEach { g.hapus(it.id) }
         g.ubahJeda(10)
         k.getSharedPreferences("chat", Context.MODE_PRIVATE).edit().clear().commit()
