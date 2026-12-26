@@ -21,7 +21,18 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
+      - name: Siapkan kunci tetap kalau ada
+        if: github.event_name != 'pull_request'
+        env:
+          KUNCI_BASE64: ${{ secrets.KUNCI_BASE64 }}
+        run: |
+          if [[ -n "$KUNCI_BASE64" ]]; then
+            base64 -d <<<"$KUNCI_BASE64" > "$RUNNER_TEMP/kunci.p12"
+            echo "KUNCI_BERKAS=$RUNNER_TEMP/kunci.p12" >> "$GITHUB_ENV"
+          fi
       - run: ./gradlew testDebugUnitTest lintDebug assembleRelease
+        env:
+          KUNCI_SANDI: ${{ secrets.KUNCI_SANDI }}
       - run: cp app/build/outputs/apk/release/app-release.apk TitipBeliin.apk
       - uses: actions/upload-artifact@v4
         with: {name: TitipBeliin-android, path: android/TitipBeliin.apk}
@@ -52,3 +63,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "layar-android-${{ matrix.api }}", path: android/layar, if-no-files-found: ignore}
+  # Rilis baru dibuat otomatis setiap versionName di app/build.gradle.kts dinaikkan.
+  rilis:
+    needs: [build, emulator]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ADA_KUNCI: ${{ secrets.KUNCI_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: TitipBeliin-android}
+      - name: Buat rilis
+        run: |
+          VERSI=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' android/app/build.gradle.kts)
+          TAG="v$VERSI"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "$TAG sudah dirilis"; exit 0
+          fi
+          {
+            echo "Unduh **TitipBeliin.apk** di bawah, lalu ikuti [panduan Android](https://github.com/$GITHUB_REPOSITORY/blob/main/docs/panduan-android.md)."
+            echo
+            echo "Untuk Android 8 ke atas."
+            if [[ "$ADA_KUNCI" != true ]]; then
+              echo
+              echo "Versi uji coba: untuk memasang versi berikutnya, versi ini mungkin perlu dihapus dulu."
+            fi
+            echo
+            echo "SHA-256: \`$(sha256sum TitipBeliin.apk | cut -d' ' -f1)\`"
+          } > catatan.md
+          gh release create "$TAG" TitipBeliin.apk --target "$GITHUB_SHA" \
+            --title "TitipBeliin $VERSI" --notes-file catatan.md

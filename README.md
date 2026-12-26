@@ -6,6 +6,8 @@ Lagi di luar beli ABCD, lalu ada WA "sekalian beli EFG ya". Pesannya sudah dibac
 
 ## Pasang
 
+**Android: [unduh APK](https://github.com/halohendiana/titipbeliin/releases/latest/download/TitipBeliin.apk)**, lalu ikuti panduannya.
+
 | HP kamu | Panduan | Cara menangkap pesan WhatsApp |
 |---|---|---|
 | Android 8 ke atas | [Panduan Android](docs/panduan-android.md) | Langsung dari notifikasi |

@@ -15,10 +15,20 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    // Kunci tetap datang dari GitHub Secrets (lihat buat-kunci.sh). Tanpa itu dipakai kunci debug.
+    val berkasKunci = System.getenv("KUNCI_BERKAS")?.takeIf { it.isNotEmpty() }
+    signingConfigs {
+        if (berkasKunci != null) create("tetap") {
+            storeFile = file(berkasKunci)
+            storeType = "PKCS12"
+            storePassword = System.getenv("KUNCI_SANDI")
+            keyAlias = "titipbeliin"
+            keyPassword = System.getenv("KUNCI_SANDI")
+        }
+    }
     buildTypes {
         release {
-            // Kunci debug cukup untuk mencoba. Ganti dengan kunci tetap sebelum dirilis.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (berkasKunci != null) "tetap" else "debug")
         }
     }
     buildFeatures {

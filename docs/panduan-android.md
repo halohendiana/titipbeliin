@@ -4,12 +4,9 @@ Untuk Android 8 ke atas. Nama menu bisa sedikit berbeda di tiap merek HP.
 
 ## 1. Unduh APK
 
-1. Masuk ke akun GitHub kamu. Tanpa masuk, file tidak bisa diunduh.
-2. Buka [daftar build Android](https://github.com/halohendiana/titipbeliin/actions/workflows/android.yml?query=branch%3Amain+is%3Asuccess), lalu pilih yang paling atas.
-3. Gulir ke **Artifacts**, lalu unduh **TitipBeliin-android**.
-4. Buka file zip-nya. Isinya `TitipBeliin.apk`.
+**[Unduh TitipBeliin.apk](https://github.com/halohendiana/titipbeliin/releases/latest/download/TitipBeliin.apk)**
 
-Kalau daftar Artifacts kosong, file-nya sudah kedaluwarsa. Pakai cara [build sendiri](#build-sendiri).
+Buka link itu dari HP Android kamu. Tidak perlu akun. Versi lama dan catatan tiap versi ada di [halaman Releases](https://github.com/halohendiana/titipbeliin/releases).
 
 ## 2. Pasang
 
@@ -60,7 +57,9 @@ Kalau pengingat terlambat, periksa lagi setelan baterai dan **Mulai otomatis**. 
 
 ## Memperbarui
 
-Untuk sekarang, tiap build memakai kunci tanda tangan yang berbeda. Kalau versi baru gagal dipasang, hapus dulu versi lama. Daftar titipannya ikut terhapus dan izinnya perlu diatur lagi.
+Unduh APK terbaru dari link yang sama, lalu pasang di atas versi lama.
+
+Kalau muncul "Aplikasi tidak terpasang", hapus dulu versi lama. Ini bisa terjadi pada versi uji coba yang belum memakai kunci tanda tangan tetap. Daftar titipannya ikut terhapus dan izinnya perlu diatur lagi.
 
 ## Build sendiri
 
@@ -75,3 +74,17 @@ Menjalankan tes dari folder `android`:
 ./gradlew testDebugUnitTest   # pengenal titipan
 ./uji-emulator.sh             # alur lengkap, perlu emulator menyala
 ```
+
+## Untuk pengelola repo
+
+**Merilis versi baru.** Naikkan `versionCode` dan `versionName` di `android/app/build.gradle.kts`, lalu push ke `main`. Setelah semua tes lolos, APK-nya terbit sendiri di Releases.
+
+**Memasang kunci tetap (cukup sekali).** Supaya pengguna bisa memperbarui tanpa menghapus app, jalankan ini di Mac dari folder repo:
+
+```sh
+brew install gh
+gh auth login
+./android/buat-kunci.sh
+```
+
+Simpan salinan file kunci dan sandinya di tempat aman, dan jangan pernah masukkan ke repo. Kalau hilang, pengguna lama harus menghapus app untuk memasang versi berikutnya.

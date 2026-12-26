@@ -5,3 +5,6 @@ DerivedData/
 App/Info.plist
 Widget/Info.plist
 xcuserdata/
+*.p12
+*.jks
+*.keystore
