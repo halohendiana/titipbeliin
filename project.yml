@@ -1,0 +1,65 @@
+name: TitipBeliin
+options:
+  bundleIdPrefix: com.halohendiana
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  TitipBeliin:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - target: TitipBeliinWidget
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.halohendiana.titipbeliin
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: TitipBeliin
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: id
+        NSSupportsLiveActivities: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+  TitipBeliinWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.halohendiana.titipbeliin.widget
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: TitipBeliin
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+  TitipBeliinTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: TitipBeliin
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  TitipBeliin:
+    build:
+      targets:
+        TitipBeliin: all
+    test:
+      targets: [TitipBeliinTests]

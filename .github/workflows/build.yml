@@ -1,0 +1,55 @@
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version && brew install xcodegen && xcodegen generate
+      - name: Pilih simulator
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=[x for r,v in sorted(json.load(sys.stdin)['devices'].items()) if 'iOS' in r for x in v if x['name'].startswith('iPhone') and 'SE' not in x['name'] and not x['name'].endswith('e')]
+          print(d[-1]['udid'])")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test -project TitipBeliin.xcodeproj -scheme TitipBeliin \
+            -destination "id=$SIM" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | grep -E "error:|warning: |Test Case|Executed|\*\* "
+      - name: Screenshot
+        run: |
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/TitipBeliin.app
+          mkdir -p layar
+          xcrun simctl launch "$SIM" com.halohendiana.titipbeliin --demo
+          sleep 15
+          xcrun simctl io "$SIM" screenshot layar/1-app.png
+          xcrun simctl launch "$SIM" com.apple.Preferences
+          sleep 8
+          xcrun simctl io "$SIM" screenshot layar/2-island.png
+      - name: IPA tanpa tanda tangan
+        run: |
+          set -o pipefail
+          xcodebuild build -project TitipBeliin.xcodeproj -scheme TitipBeliin -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build CODE_SIGNING_ALLOWED=NO \
+            | grep -E "error:|\*\* "
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/TitipBeliin.app Payload/
+          zip -qry TitipBeliin-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: {name: TitipBeliin-unsigned, path: TitipBeliin-unsigned.ipa}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: layar, path: layar, if-no-files-found: ignore}
